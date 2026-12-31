@@ -1040,7 +1040,12 @@ function adjEntry(){
   $("nick").onblur=function(){ $("nick").value=$("nick").value.trim(); syncNickChips(); };
   $("reason").oninput=function(){ $("count").textContent=$("reason").value.length+"/10"; };
   function lockEntry(nick){
-    adj.entries.push({nick:nick, plan:$("plan").value.trim(), reason:$("reason").value.trim()});
+    var planNow=$("plan").value.trim();
+    if(adj.turn===adj.people-1 && adj.entries.length && adj.entries.every(function(e){return e.plan===planNow;})){
+      showErr("你们方案一样，不用裁决。改个方案名再来。");
+      return;
+    }
+    adj.entries.push({nick:nick, plan:planNow, reason:$("reason").value.trim()});
     adj.turn++;
     if(adj.turn<adj.people){
       handoffScreen("分歧裁决","第 "+adj.turn+" 位写完了，轮到第 "+(adj.turn+1)+" 位。","我是第 "+(adj.turn+1)+" 位，开始",
