@@ -986,7 +986,7 @@ function renderAdjSetup(){
     handoffScreen("分歧裁决","第 1 位先写。写完锁定清屏，别人看不到。","我是第 1 位，开始",function(){ adjEntry(); });
   };
 }
-function adjEntry(){
+function adjEntry(prefill){
   var me=adj.turn+1, total=adj.people;
   var ledger=loadLedger(), commonNames=ledgerNames(ledger);
   var usedNames=adj.entries.map(function(e){return e.nick;});
@@ -1020,8 +1020,14 @@ function adjEntry(){
   '<p class="small muted" style="margin-top:6px">“一定要去”最多 55 档；稀缺、已付代价、别处没有，才上 60 档以上。“上次我让了你”不算理由，那是账本的事。</p>'+
   '<div class="err" id="err"></div>'+
   '<div id="nickConfirm"></div>'+
-  '<button class="btn ink mt2" id="lock" style="text-align:center">锁定，交下一位</button>';
+  '<button class="btn ink mt2" id="lock" style="text-align:center">锁定，交下一位</button>'+
+  (adj.turn>0?'<button class="btn ghost mt" id="backEntry" style="text-align:center">← 返回改上一位</button>':"");
   bindBack();
+  if(prefill){ $("nick").value=prefill.nick; $("plan").value=prefill.plan; $("reason").value=prefill.reason; $("count").textContent=prefill.reason.length+"/10"; }
+  if($("backEntry")) $("backEntry").onclick=function(){
+    var prev=adj.entries.pop(); adj.turn--;
+    adjEntry(prev);
+  };
   function syncNickChips(){
     var v=$("nick").value.trim();
     Array.prototype.forEach.call(document.querySelectorAll("#nickChips .chip"),function(c){
@@ -1042,7 +1048,7 @@ function adjEntry(){
   function lockEntry(nick){
     var planNow=$("plan").value.trim();
     if(adj.turn===adj.people-1 && adj.entries.length && adj.entries.every(function(e){return e.plan===planNow;})){
-      showErr("你们方案一样，不用裁决。改个方案名再来。");
+      showErr("你们方案一样，不用裁决。可以改自己的方案，或点下面返回改上一位。");
       return;
     }
     adj.entries.push({nick:nick, plan:planNow, reason:$("reason").value.trim()});
